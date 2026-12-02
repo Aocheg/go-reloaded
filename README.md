@@ -1,141 +1,104 @@
-# Go-Reloaded: Overview
+# Go-Reloaded
 
-## Go-Reloaded is a text processing program written in Go.
+A Go command-line text processing utility that reads an input text file, applies formatting and numeric transformation rules, and writes the cleaned output to a target file.
 
-    The program reads an input file, applies specific text transformations, and writes the modified content to an output file.
+## Overview
 
-_This project demonstrates:_
+Raw text inputs often contain inline formatting directives, inconsistent punctuation spacing, misplaced quotes, or incorrect indefinite articles. Go-Reloaded automates text normalization through a deterministic pipeline of tokenization, modifier application, article correction, and text reconstruction.
 
-- File handling in Go
+It was built to practice Go file I/O, string tokenization, parsing logic, and rule-based text transformation using only the Go standard library.
 
-- String manipulation
+## Features
 
-- Tokenization
+- **Numeric Base Conversion:** Converts the preceding hexadecimal (`(hex)`) or binary (`(bin)`) token to decimal.
+- **Word Case Transformations:** Supports single-word and multi-word modifiers—`(up)`, `(low)`, `(cap)` and `(up, n)`, `(low, n)`, `(cap, n)`.
+- **Punctuation Normalization:** Attaches punctuation marks (`.`, `,`, `!`, `?`, `:`, `;`) to the preceding word with proper spacing, while keeping grouped marks such as `...` and `!?` intact.
+- **Apostrophe Spacing:** Removes stray interior spaces inside `'...'` quoted phrases.
+- **Indefinite Article Correction:** Automatically updates `a` / `A` to `an` / `An` before words starting with a vowel (`a`, `e`, `i`, `o`, `u`) or `h`.
 
-- Parsing logic
+## Technology Stack
 
-- Text formatting rules
+- Language: Go (standard library only, `go 1.17+`)
+- Framework: None (CLI utility)
+- Database: None (file-based input/output)
+- Testing tools: Go `testing` package
 
-**_Requirements_**
+## Project Structure
 
--   Go (standard library only)
+```text
+go-reloaded/
+├── go.mod                   # Go module definition
+├── go-reloaded.go           # Tokenizer, modifier engine, article fixer & text rebuilder
+├── reloaded-uni-test.go     # Unit tests for tokenization, modifiers, articles & punctuation
+├── sample.txt               # Example input text file
+├── result.txt               # Example generated output file
+└── README.md                # Project documentation
+```
 
--   No external packages allowed
+## Getting Started
 
--   Code must follow good practices
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Aocheg/go-reloaded.git
+   cd go-reloaded
+   ```
+2. Verify Go is installed:
+   ```bash
+   go version
+   ```
+   No external packages are required.
 
--   The program must be written in Go
+## Running the Application
 
-_Usage_
+Run the utility by providing an input file path and an output file path:
 
-    Run the program
-    go run . input.txt output.txt
+```bash
+go run . input.txt output.txt
+```
 
-Where:
+To test with the included `sample.txt`:
 
-    input.txt → file containing the original text
+```bash
+go run . sample.txt result.txt
+```
 
-    output.txt → file where the modified text will be written
+## Usage
 
-Supported Transformations
+Given an input file (`sample.txt`) containing inline directives and spacing issues:
 
-1. Number Conversions
+```text
+it (cap) was the best of times, it was the worst of times (up) , ...
+```
 
-    (hex) → Convert the previous hexadecimal word to decimal.
+Running `go run . sample.txt result.txt` writes the transformed text to `result.txt`:
 
-    (bin) → Convert the previous binary word to decimal.
+```text
+It was the best of times, it was the worst of TIMES, ...
+```
 
-2. Text Case Modifiers
+## Testing
 
-    (up) → Convert the previous word to uppercase.
+Unit test functions covering `Capitalize`, `FixAAn`, `ApplyModifiers`, `Tokenize`, and `Rebuild` are written in `reloaded-uni-test.go` using Go's `testing` package.
 
-    (low) → Convert the previous word to lowercase.
+To execute the suite with `go test`:
 
-    (cap) → Capitalize the previous word.
+```bash
+# Note: Go requires test files to end in *_test.go for `go test` discovery
+go test -v ./...
+```
 
-**_With word count:_**
+## Project Status
 
-    (up, n) → Convert the previous n words to uppercase.
+Completed.
 
-    (low, n) → Convert the previous n words to lowercase.
+## What I Learned
 
-    (cap, n) → Capitalize the previous n words.
+- Reading and writing files using Go's `os` package (`os.ReadFile`, `os.WriteFile`).
+- Designing a multi-pass text processing pipeline: tokenization, modifier parsing, contextual replacement, and punctuation-aware reconstruction.
+- Handling edge cases in string manipulation, numeric base parsing with `strconv.ParseInt`, and writing unit tests with Go's `testing` package.
 
-3. Punctuation Rules
+## Author
 
-    The following punctuation marks:
+Adanu Oche Gabriel
 
-    . , ! ? : ;
-
-**_Rules:_**
-
-    Must be attached to the previous word.
-
-    Must have a space after them (unless at the end of the text).
-
-    Multiple punctuation marks must be handled correctly.
-
-**_Special groups:_**
-
-    ... must remain grouped.
-
-    !? must remain grouped.
-
-4. Apostrophe Rules
-
-    Text between two apostrophes (') must have:
-
-    No spaces immediately inside the quotes.
-
-    Apostrophes must be placed directly around the enclosed text.
-
-Example:
-
-' awesome ' → 'awesome'
-5. Article Rule
-
-    The word a must become an when the next word begins with:
-
-    a vowel (a, e, i, o, u)
-
-    or the letter h
-
-Example:
-
-    a apple → an apple
-    Project Structure
-
-**_Recommended structure:_**
-
-    go-reloaded/
-    ├── go.mod
-    ├── go-reloaded.go
-    ├── reloaded-unit-test.go
-    ├── sample.txt
-    ├── result.txt
-    └── README.md
-Testing
-
-I should:
-
-    Create a test files.
-
-    Verify all transformation rules.
-
-    Compare output with expected results.
-
-    Test edge cases.
-
-**_Learning Objectives_**
-
-## This project helps me understand:
-
-    Go file system API
-
-    Input/output handling
-
-    String and number manipulation
-
-    Program structure
-
-    Clean coding practices
+GitHub: https://github.com/Aocheg
